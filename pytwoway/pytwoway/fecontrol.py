@@ -18,6 +18,9 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import csc_matrix, hstack
 from scipy.sparse.linalg import bicg, bicgstab, cg, cgs, gmres, minres, qmr, LinearOperator, spilu
+import inspect
+# scipy < 1.12 has only tol=, scipy >= 1.14 only rtol=
+_TOL = "rtol" if "rtol" in inspect.signature(minres).parameters else "tol"
 solver_dict = {
     'bicg': bicg,
     'bicgstab': bicgstab,
@@ -1363,11 +1366,11 @@ class FEControlEstimator:
             # Use SciPy sparse iterative solver
             solver = solver_dict[solver_name]
             if solver_name == 'minres':
-                v_out = solver(self.AtDpA, v, M=self.preconditioner, rtol=tol)[0]
+                v_out = solver(self.AtDpA, v, M=self.preconditioner, **{_TOL: tol})[0]
             elif solver_name == 'qmr':
-                v_out = solver(self.AtDpA, v, tol=tol, atol=0)[0]
+                v_out = solver(self.AtDpA, v, **{_TOL: tol}, atol=0)[0]
             else:
-                v_out = solver(self.AtDpA, v, M=self.preconditioner, tol=tol, atol=0)[0]
+                v_out = solver(self.AtDpA, v, M=self.preconditioner, **{_TOL: tol}, atol=0)[0]
         self.last_invert_time = timer() - start
 
         return v_out

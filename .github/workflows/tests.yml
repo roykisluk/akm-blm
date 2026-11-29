@@ -1,0 +1,44 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.stack }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stack: old  # Python 3.11, Anaconda 2024.02 versions
+            python: '3.11'
+            pins: -c checks/old-stack-pins.txt setuptools pyarrow==14.0.2
+          - stack: latest  # newest of everything
+            python: '3.13'
+            pins: pyarrow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install both packages from this checkout
+        # The override makes pytwoway use the bipartitepandas in this checkout, not the one on GitHub main.
+        run: |
+          uv venv --python ${{ matrix.python }}
+          uv pip install ./bipartitepandas ./pytwoway pytest pytest-timeout ${{ matrix.pins }} --override checks/local-bpd.txt
+          uv pip list
+          .venv/bin/python -c "import pytwoway, bipartitepandas; print(pytwoway.__file__); print(bipartitepandas.__file__)"
+      - name: bipartitepandas tests
+        working-directory: bipartitepandas  # the tests read fixtures by relative path
+        run: ../.venv/bin/pytest tests -q -p no:cacheprovider
+      - name: pytwoway tests
+        run: .venv/bin/pytest pytwoway/tests -q -p no:cacheprovider --timeout 1800 -rfEx
+      - name: FE check
+        run: .venv/bin/python checks/fe_check.py
+      - name: clustering check
+        run: .venv/bin/python checks/cluster_check.py
+      - name: BLM check
+        run: .venv/bin/python checks/blm_check.py

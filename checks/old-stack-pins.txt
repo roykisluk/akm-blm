@@ -1,0 +1,10 @@
+# The old stack: Python 3.11 with the package versions of Anaconda 2024.02, which this repo must keep working on.
+numpy==1.26.4
+scipy==1.11.4
+pandas==2.1.4
+numba==0.59.0
+scikit-learn==1.2.2
+statsmodels==0.14.0
+pyamg==5.0.1
+# pyamg 5.0.1 imports pkg_resources, which setuptools 81 removed
+setuptools<81

@@ -18,6 +18,9 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import csc_matrix
 from scipy.sparse.linalg import bicg, bicgstab, cg, cgs, gmres, minres, qmr, LinearOperator, spilu
+import inspect
+# scipy < 1.12 has only tol=, scipy >= 1.14 only rtol=
+_TOL = "rtol" if "rtol" in inspect.signature(minres).parameters else "tol"
 solver_dict = {
     'bicg': bicg,
     'bicgstab': bicgstab,
@@ -1362,11 +1365,11 @@ class FEEstimator:
             # Use SciPy sparse iterative solver
             solver = solver_dict[solver_name]
             if solver_name == 'minres':
-                psi_out = solver(self.Minv, psi - self.DwinvWtDpJ.T @ alpha, M=self.preconditioner, rtol=tol)[0]
+                psi_out = solver(self.Minv, psi - self.DwinvWtDpJ.T @ alpha, M=self.preconditioner, **{_TOL: tol})[0]
             elif solver_name == 'qmr':
-                psi_out = solver(self.Minv, psi - self.DwinvWtDpJ.T @ alpha, tol=tol, atol=0)[0]
+                psi_out = solver(self.Minv, psi - self.DwinvWtDpJ.T @ alpha, **{_TOL: tol}, atol=0)[0]
             else:
-                psi_out = solver(self.Minv, psi - self.DwinvWtDpJ.T @ alpha, M=self.preconditioner, tol=tol, atol=0)[0]
+                psi_out = solver(self.Minv, psi - self.DwinvWtDpJ.T @ alpha, M=self.preconditioner, **{_TOL: tol}, atol=0)[0]
         self.last_invert_time = timer() - start
 
         alpha_out = self.Dwinv * alpha - self.DwinvWtDpJ @ psi_out
@@ -1433,11 +1436,11 @@ class FEEstimator:
                 # Use SciPy sparse iterative solver
                 solver = solver_dict[solver_name]
                 if solver_name == 'minres':
-                    M_DpJ_i = solver(self.Minv, DpJ_i, rtol=tol)[0]
-                    M_B = solver(self.Minv, self.AA_inv_B @ DpW_i, rtol=tol)[0]
+                    M_DpJ_i = solver(self.Minv, DpJ_i, **{_TOL: tol})[0]
+                    M_B = solver(self.Minv, self.AA_inv_B @ DpW_i, **{_TOL: tol})[0]
                 else:
-                    M_DpJ_i = solver(self.Minv, DpJ_i, tol=tol, atol=0)[0]
-                    M_B = solver(self.Minv, self.AA_inv_B @ DpW_i, tol=tol, atol=0)[0]
+                    M_DpJ_i = solver(self.Minv, DpJ_i, **{_TOL: tol}, atol=0)[0]
+                    M_B = solver(self.Minv, self.AA_inv_B @ DpW_i, **{_TOL: tol}, atol=0)[0]
 
             # Construct blocks
             A = DpJ_i @ M_DpJ_i
@@ -1508,7 +1511,7 @@ class FEEstimator:
             DpW_i = np.asarray(DpW[i, :].todense())[0, :]
 
             # Compute analytical Pii
-            Pii[i] = self._compute_Pii(DpJ_i, DpW_i)
+            Pii[i] = np.asarray(self._compute_Pii(DpJ_i, DpW_i)).item()  # numpy 2.x refuses a size-1 array as an element
         del pbar
 
         if self.weighted or (self.params['Sii_stayers'] == 'firm_mean'):

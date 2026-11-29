@@ -1136,16 +1136,16 @@ class SimDynamicBLM:
 
         ## Movers ##
         # Draw firm ids for movers
-        jdata.loc[:, 'j1'] = np.hstack(jdata.groupby('g1').apply(lambda df: rng.choice(j_per_g_dict[df.name], size=len(df)), include_groups=False))
+        jdata.loc[:, 'j1'] = np.hstack(jdata.groupby('g1').apply(lambda df: rng.choice(j_per_g_dict[df.name], size=len(df))))
         groupby_g4 = jdata.groupby('g4')
-        jdata.loc[:, 'j4'] = np.hstack(groupby_g4.apply(lambda df: rng.choice(j_per_g_dict[df.name], size=len(df)), include_groups=False))
+        jdata.loc[:, 'j4'] = np.hstack(groupby_g4.apply(lambda df: rng.choice(j_per_g_dict[df.name], size=len(df))))
 
         # Make sure movers actually move
         # FIXME find a deterministic way to do this
         same_firm_mask = (jdata.loc[:, 'j1'].to_numpy() == jdata.loc[:, 'j4'].to_numpy())
         while same_firm_mask.any():
             same_firm_rows = jdata.loc[same_firm_mask, :].index
-            jdata.loc[same_firm_rows, 'j4'] = np.hstack(groupby_g4.apply(lambda df: rng.choice(j_per_g_dict[df.name], size=len(df)), include_groups=False))[same_firm_rows]
+            jdata.loc[same_firm_rows, 'j4'] = np.hstack(groupby_g4.apply(lambda df: rng.choice(j_per_g_dict[df.name], size=len(df))))[same_firm_rows]
             same_firm_mask = (jdata.loc[:, 'j1'].to_numpy() == jdata.loc[:, 'j4'].to_numpy())
 
         # Set 'j2' and 'j3'

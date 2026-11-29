@@ -1132,7 +1132,7 @@ class BipartiteBase(DataFrame):
             frame.columns_contig[id_col] = True
             return frame
 
-        frame.loc[:, cols] = factorized[0].reshape((n_rows, n_cols))
+        frame[cols] = factorized[0].reshape((n_rows, n_cols))
 
         # Save id reference dataframe, so user can revert back to original ids
         if frame.id_reference_dict:
@@ -1519,9 +1519,9 @@ class BipartiteBase(DataFrame):
                 g_col = 'g' + str(i + 1)
 
             # Merge into event study data
-            frame.loc[:, g_col] = frame.loc[:, j_col].map(clusters_dict)
+            frame[g_col] = frame.loc[:, j_col].map(clusters_dict)
             # Keep column as int even with nans
-            frame.loc[:, g_col] = frame.loc[:, g_col].astype('Int64')
+            frame[g_col] = frame.loc[:, g_col].astype('Int64')
 
         # Sort columns
         frame = frame.sort_cols(copy=False)

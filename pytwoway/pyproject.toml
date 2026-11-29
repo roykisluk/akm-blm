@@ -3,7 +3,7 @@ name = "pytwoway"
 description = "Estimate two way fixed effect labor models"
 readme = "README.rst"
 license = "MIT"
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -12,15 +12,15 @@ classifiers = [
 authors = [{ name = "Thibaut Lamadon", email = "thibaut.lamadon@gmail.com" }]
 dynamic = ["version"]
 dependencies = [
-    "numpy>=2.0",
-    "pandas>=2.0",
-    "numba>=0.61",
-    "scipy>=1.14",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "numba>=0.59",
+    "scipy>=1.11",
     "qpsolvers>=4.0",
     "pyamg>=5.0",
     "statsmodels>=0.14",
     "paramsdict>=0.0.3",
-    "bipartitepandas @ git+https://github.com/MImmesberger/bipartitepandas.git@main",
+    "bipartitepandas @ git+https://github.com/roykisluk/akm-blm.git#subdirectory=bipartitepandas",
     "quadprog",
     "ConfigArgParse",
     "matplotlib",
@@ -34,77 +34,14 @@ Homepage = "https://github.com/tlamadon/pytwoway"
 pytw = "pytwoway.command_line:main"
 
 [build-system]
-requires = ["hatchling", "hatch-vcs"]
+requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.metadata]
 allow-direct-references = true
 
 [tool.hatch.version]
-source = "vcs"
-
-[tool.hatch.build.hooks.vcs]
-version-file = "pytwoway/_version.py"
-
-# =====================================================================================
-# Pixi
-# =====================================================================================
-
-[tool.pixi.workspace]
-channels = ["conda-forge"]
-platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
-
-[tool.pixi.dependencies]
-python = ">=3.13"
-numpy = ">=2.0"
-pandas = ">=2.0"
-numba = ">=0.61"
-scipy = ">=1.14"
-pyamg = ">=5.0"
-quadprog = "*"
-statsmodels = ">=0.14"
-configargparse = "*"
-matplotlib = "*"
-tqdm = "*"
-
-[tool.pixi.pypi-dependencies]
-paramsdict = ">=0.0.3"
-bipartitepandas = { git = "https://github.com/MImmesberger/bipartitepandas.git", branch = "main" }
-qpsolvers = ">=4.0"
-pytwoway = { path = ".", editable = true }
-
-# =====================================================================================
-# Pixi features
-# =====================================================================================
-
-[tool.pixi.feature.tests.dependencies]
-pytest = "*"
-pytest-cov = "*"
-pytest-xdist = "*"
-ty = "*"
-
-[tool.pixi.feature.tests.tasks]
-tests = "pytest tests"
-tests-with-cov = "pytest tests --cov-report=xml --cov=pytwoway/"
-ty = "ty check"
-
-[tool.pixi.feature.docs.dependencies]
-sphinx = "*"
-sphinx_rtd_theme = "*"
-nbsphinx = "*"
-jupyter = "*"
-
-[tool.pixi.feature.docs.tasks]
-docs = "make -C docs html"
-
-# =====================================================================================
-# Pixi environments
-# =====================================================================================
-
-[tool.pixi.environments]
-default = { features = [], solve-group = "default" }
-tests = { features = ["tests"], solve-group = "default" }
-docs = { features = ["docs"], solve-group = "default" }
+path = "pytwoway/_version.py"
 
 # =====================================================================================
 # Pytest
