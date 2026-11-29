@@ -81,7 +81,7 @@ numbers on both stacks:
 - [`checks/blm_check.py`](checks/blm_check.py): BLM on simulated data with well-separated worker types;
   must recover the true A1 (max error < 0.05) and reach the movers' likelihood at the true parameters.
 
-Not tested: Windows, macOS (in CI).
+Not tested: Windows, macOS (in CI). Both stacks were run by hand on an Apple-silicon Mac (2026-11-29): all three checks pass with the same numbers.
 
 ## Known test failures
 
@@ -122,4 +122,4 @@ pytwoway and bipartitepandas are by Thibaut Lamadon and Adam Oppenheimer
 [tlamadon/bipartitepandas](https://github.com/tlamadon/bipartitepandas)), modernized in 2026 by
 [MImmesberger](https://github.com/MImmesberger). Both are MIT-licensed; their licenses are kept in
 [`pytwoway/LICENSE`](pytwoway/LICENSE) and [`bipartitepandas/LICENSE`](bipartitepandas/LICENSE).
-The changes in this repo are under the same license.
+The changes in this repo are under the same license, in the top-level [`LICENSE`](LICENSE).
